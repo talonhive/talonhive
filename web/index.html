@@ -104,6 +104,7 @@
   .hero-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--ink-2); }
   .hero-top button { background: none; border: 0; color: var(--ink-2); cursor: pointer; padding: 4px; display: grid; place-items: center; }
   .hero-top button svg { width: 18px; height: 18px; }
+  #btn-refresh { min-width: 44px; min-height: 44px; margin: -9px; }   /* 44px to tap, same 26px of layout */
   .spin svg { animation: spin .9s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
   .chip { display: inline-flex; align-items: center; gap: 8px; margin: 16px auto 18px; padding: 6px 12px 6px 6px; border-radius: 99px; cursor: pointer;
@@ -300,6 +301,7 @@
   .share-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; flex-wrap: wrap; }
   .share-row .btn { display: inline-flex; align-items: center; gap: 8px; }
   .linkbtn { background: none; border: 0; padding: 0; cursor: pointer; color: var(--ink); font-weight: 600; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(255,255,255,.35); }
+  #trust-how { min-height: 44px; display: inline-flex; align-items: center; margin: -12px 0; }   /* 44px to tap, same 20px of layout */
   /* Phone tab bar */
   .tabbar { display: none; }
   @media (max-width: 719px) {
