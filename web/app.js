@@ -748,7 +748,7 @@ function viewProof(lotHex) {
       const box = $("#proof-out", r);
       const l = find();
       if (!box || (!data && !error)) return;
-      if (error) { box.innerHTML = `<p class="err">Couldn't read the chain: ${esc(error)}. Try again in a moment.</p>`; return; }
+      if (error) { box.innerHTML = `<p class="err">Couldn't read the chain: ${esc(error)}. Nothing was sent, so your coins are untouched. Try again.</p>`; return; }
       if (!l) { box.innerHTML = `<p class="err">This offer wasn't created by the TalonHive Swap factory this page uses.</p>`; return; }
       const codeOk = !data.exists || data.codeHash === net.lotCodeHash;
       const facOk = data.factoryCodeHash === net.factoryCodeHash;
@@ -764,7 +764,7 @@ function viewProof(lotHex) {
         <ul class="proof">
           ${check(facOk, "Created by the TalonHive Swap factory, which runs the published factory code.", "The factory's code doesn't match the published code. Don't use this offer.")}
           ${data.exists ? check(codeOk, `Runs the published offer code (the same fingerprint as <a href="${src}" target="_blank" rel="noopener">the source on GitHub</a>, commit ${esc(net.sourceCommit)}).`,
-            "This offer's code doesn't match the published code. Don't pay it.") : `<li class="proof-ok">${ICON.check}<span>Finished and closed: it holds nothing any more.</span></li>`}
+            "This offer's code doesn't match the published code. Don't pay.") : `<li class="proof-ok">${ICON.check}<span>Finished and closed: it holds nothing any more.</span></li>`}
           <li class="proof-ok">${ICON.check}<span>That code has no admin key and no upgrade: it can only pay the seller, the buyer, or a ${Number(FEE_BPS) / 100}% fee to TalonHive.</span></li>
         </ul>
         <h4 class="proof-h">Every transfer, oldest first</h4>
@@ -890,9 +890,9 @@ function viewTake(lotHex) {
         return;
       }
       const msg = {
-        expired: "This offer has expired. Don't pay: its coins go back to the seller.",
-        settled: "This offer has already been filled. Don't pay.",
-        closed: "This offer is finished. Don't pay.",
+        expired: "This offer has expired. Don't pay. A payment sent after it expired is refunded to you automatically.",
+        settled: "This offer has already been filled. Don't pay. A payment sent after it was filled is refunded to you automatically.",
+        closed: "This offer is finished and closed. Don't pay: nothing can refund a payment sent to it now.",
       }[l.status] || "Checking the offer…";
       box.innerHTML = `<div class="live warn"><i></i><span>${esc(msg)}</span></div>`;
     },
@@ -1165,7 +1165,7 @@ function viewOpenListing(q) {
       phase = "waiting"; sentAt = Date.now(); refreshSheet();
       waitForListing(key);
     } catch (e) {
-      phase = "failed"; error = `Couldn't open the offer: ${e.message}. Nothing was sent from your wallet.`; refreshSheet();
+      phase = "failed"; error = `Couldn't open the offer: ${e.message}. Nothing was sent, so your coins are untouched. Try again.`; refreshSheet();
     }
   }
   // A refused openListing (for example too many new offers in the last few minutes) creates nothing and
@@ -1181,7 +1181,7 @@ function viewOpenListing(q) {
       }
       if (phase === "waiting") {
         phase = "failed";
-        error = "The network didn't open your offer. This usually means many offers were opened in the last few minutes. Please try again shortly. Nothing was sent from your wallet.";
+        error = "The network didn't open your offer. This usually means many offers were opened in the last few minutes. Nothing was sent, so your coins are untouched. Try again.";
       }
     } finally { polling = false; refreshSheet(); }
   }
@@ -1324,7 +1324,7 @@ async function refresh() {
   } catch (e) {
     $("#net").className = "net glass bad"; $("#net span").textContent = "Offline";
     $("#net").title = e.message;
-    if (!loaded) $("#rows").innerHTML = `<li class="empty-state"><b>Can't reach the chain</b>${esc(e.message)}. Retrying…</li>`;
+    if (!loaded) $("#rows").innerHTML = `<li class="empty-state"><b>Can't reach the chain</b>${esc(e.message)}. Nothing has been sent. Retrying…</li>`;
   } finally {
     $("#btn-refresh").classList.remove("spin");
   }
