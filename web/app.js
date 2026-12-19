@@ -1326,13 +1326,12 @@ async function refresh() {
     $("#net").title = e.message;
     if (!loaded) {
       const rows = $("#rows");
-      rows.innerHTML = `<li class="empty-state"><b>Can't reach the chain</b>${esc(e.message)}. Nothing has been sent. Retrying…</li><li class="empty-state" style="padding-top:0"><button class="btn block" id="retry-now" style="min-height:44px">Try again now</button></li>`;
+      rows.innerHTML = `<li class="empty-state"><b>Can't reach the chain</b>${esc(e.message)}. Nothing has been sent. Retrying…<br><button type="button" class="btn ghost" id="retry-now">Try again now</button></li>`;
       const btn = $("#retry-now", rows);
       btn.addEventListener("click", async () => {
         btn.disabled = true;
         btn.textContent = "Trying…";
-        await refresh();
-        // If still not loaded after refresh, the catch block above will re-render the empty state with a fresh button
+        await refresh();   // on another failure the catch block above renders a fresh button
       });
     }
   } finally {
