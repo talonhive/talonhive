@@ -33,7 +33,7 @@ scan "API key or token literal"                     '(api|access|auth)[_-]?(key|
 scan "possible seed phrase (12-24 words in quotes)" '"([a-z]{3,8} ){11,23}[a-z]{3,8}"'
 
 # 3. Personal identifiers (local-only list).
-pp="$(git rev-parse --git-dir)/info/private-patterns"
+pp="$(git rev-parse --git-common-dir)/info/private-patterns"
 if [ -f "$pp" ]; then
   n=0
   while IFS= read -r pat || [ -n "$pat" ]; do
