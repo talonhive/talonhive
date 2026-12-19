@@ -1324,7 +1324,16 @@ async function refresh() {
   } catch (e) {
     $("#net").className = "net glass bad"; $("#net span").textContent = "Offline";
     $("#net").title = e.message;
-    if (!loaded) $("#rows").innerHTML = `<li class="empty-state"><b>Can't reach the chain</b>${esc(e.message)}. Nothing has been sent. Retrying…</li>`;
+    if (!loaded) {
+      const rows = $("#rows");
+      rows.innerHTML = `<li class="empty-state"><b>Can't reach the chain</b>${esc(e.message)}. Nothing has been sent. Retrying…<br><button type="button" class="btn ghost" id="retry-now">Try again now</button></li>`;
+      const btn = $("#retry-now", rows);
+      btn.addEventListener("click", async () => {
+        btn.disabled = true;
+        btn.textContent = "Trying…";
+        await refresh();   // on another failure the catch block above renders a fresh button
+      });
+    }
   } finally {
     $("#btn-refresh").classList.remove("spin");
   }
