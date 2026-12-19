@@ -29,6 +29,28 @@ const store = {
   set(k, v) { try { localStorage.setItem("ns:" + k, v); } catch { /* private mode */ } },
 };
 
+// ---------- first-swap guide ---------- (show/dismiss rule tested by web/test_guide.mjs)
+const GUIDE_KEY = "guideDismissed";
+function guideShouldShow() {
+  return !store.get(GUIDE_KEY);
+}
+function guideDismiss() {
+  store.set(GUIDE_KEY, "1");
+}
+// ---------- end first-swap guide rule ----------
+function initGuide() {
+  const el = $("#guide");
+  const closeBtn = $("#guide-close");
+  if (!el || !closeBtn) return;
+  if (guideShouldShow()) {
+    el.hidden = false;
+  }
+  closeBtn.addEventListener("click", () => {
+    guideDismiss();
+    el.hidden = true;
+  });
+}
+
 // ---------- chain ----------
 async function abiId(sig) {
   const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(sig));
@@ -1330,6 +1352,7 @@ async function main() {
   let resizeT = 0;
   window.addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (loaded) renderChart(); }, 150); });
   $("#trust-how").addEventListener("click", () => openSheet(viewHow()));
+  initGuide();
   // Phone tab bar: Market just closes any sheet and scrolls up; the rest open their sheet.
   $$("#tabbar [data-nav]").forEach((b) => b.addEventListener("click", () => {
     const go = { market: () => { if ($("#sheet").open) closeSheet(); window.scrollTo({ top: 0, behavior: "smooth" }); },

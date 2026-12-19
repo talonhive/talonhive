@@ -1,0 +1,31 @@
+// First-swap guide: tests the real show/dismiss rule from app.js (the block between the guide markers), with a
+// fake per-viewer store.   node web/test_guide.mjs
+import { readFileSync } from "node:fs";
+import assert from "node:assert/strict";
+
+const src = readFileSync(new URL("./app.js", import.meta.url), "utf8");
+const block = src.slice(src.indexOf("// ---------- first-swap guide"), src.indexOf("// ---------- end first-swap guide rule"));
+assert.ok(block.includes("function guideShouldShow"), "guide rule block not found in app.js");
+
+function load(storage) {
+  const store = {   // same shape as app.js's store, over a fake or throwing localStorage
+    get(k) { try { return storage.getItem("ns:" + k) || ""; } catch { return ""; } },
+    set(k, v) { try { storage.setItem("ns:" + k, v); } catch { /* private mode */ } },
+  };
+  return new Function("store", `${block}; return { guideShouldShow, guideDismiss, GUIDE_KEY };`)(store);
+}
+const mem = () => { const m = new Map(); return { m, getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)) }; };
+let n = 0; const ok = (name, fn) => { fn(); n++; console.log(`PASS  ${name}`); };
+
+ok("shows on a first visit", () => { assert.equal(load(mem()).guideShouldShow(), true); });
+ok("hidden after dismiss, and after a reload", () => {
+  const s = mem(); load(s).guideDismiss();
+  assert.equal(load(s).guideShouldShow(), false);           // a fresh load = a reload with the same storage
+  assert.equal(s.m.get("ns:guideDismissed"), "1");
+});
+ok("shows again once storage is cleared", () => { const s = mem(); load(s).guideDismiss(); s.m.clear(); assert.equal(load(s).guideShouldShow(), true); });
+ok("private mode: shows, and dismiss doesn't throw", () => {
+  const bad = { getItem() { throw new Error("private"); }, setItem() { throw new Error("private"); } };
+  const g = load(bad); assert.equal(g.guideShouldShow(), true); assert.doesNotThrow(() => g.guideDismiss());
+});
+console.log(`\nall ${n} passed`);
