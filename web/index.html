@@ -54,6 +54,29 @@
     border: 1px solid rgba(251,113,133,.35); border-radius: 12px; padding: 10px 12px; margin-top: 14px; }
   .danger b { color: #fff; }
 
+  /* ---------- first-swap guide ---------- */
+  .guide { position: relative; max-width: 1088px; margin: 0 16px 16px; padding: 14px 16px; border-radius: var(--r-lg);
+    background: rgba(255,255,255,.05); border: 1px solid var(--glass-line); overflow: hidden; }
+  .guide[hidden] { display: none; }
+  .guide-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+  .guide-head h3 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
+  .guide-close { flex: none; width: 44px; height: 44px; margin: -8px -8px 0 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+    border: 1px solid var(--glass-line); background: var(--glass); color: var(--ink-2); }
+  .guide-close:hover { background: rgba(255,255,255,.12); color: var(--ink); }
+  .guide-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .guide-close svg { width: 18px; height: 18px; }
+  .guide-steps { list-style: none; counter-reset: s; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .guide-steps li { counter-increment: s; display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: start; gap: 12px; font-size: 14px; line-height: 1.45; color: var(--ink-2); }
+  .guide-steps li::before { content: counter(s); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+    font-weight: 700; font-size: 13px; background: var(--accent); color: var(--paper-ink); flex: none; }
+  .guide-steps b { color: var(--ink); font-weight: 600; }
+  @media (min-width: 1121px) { .guide { margin: 0 auto 16px; } }
+  @media (max-width: 360px) {
+    .guide { padding: 12px; margin: 0 12px 12px; }
+    .guide-steps li { grid-template-columns: 24px 1fr; gap: 10px; font-size: 13.5px; }
+    .guide-steps li::before { width: 24px; height: 24px; font-size: 12px; }
+  }
+
   /* ---------- top bar ---------- */
   .top { max-width: 1120px; margin: 0 auto; padding: max(18px, env(safe-area-inset-top)) 16px 8px;
     display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -342,6 +365,21 @@
     </button>
   </div>
 </header>
+
+<!-- First-swap guide: shows on first visit, dismissible, stored in localStorage -->
+<div class="guide" id="guide" hidden role="region" aria-label="First swap guide">
+  <div class="guide-head">
+    <h3>First swap? Here is how it works</h3>
+    <button class="guide-close" id="guide-close" aria-label="Dismiss guide" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <ol class="guide-steps">
+    <li><span><b>Pick an offer.</b> The card shows exactly what you pay and what you get.</span></li>
+    <li><span><b>Send the exact amount from your Acki Nacki Wallet</b> to the offer's address, as a normal transfer.</span></li>
+    <li><span><b>Coins arrive in the same transaction or are refunded automatically.</b> If someone was faster or the offer ended, your payment comes back on its own.</span></li>
+  </ol>
+</div>
 
 <main>
   <section class="left">
