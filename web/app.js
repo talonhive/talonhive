@@ -1327,6 +1327,7 @@ async function refresh() {
     if (!loaded) {
       const rows = $("#rows");
       rows.innerHTML = `<li class="empty-state"><b>Can't reach the chain</b>${esc(e.message)}. Nothing has been sent. Retrying…<br><button type="button" class="btn ghost" id="retry-now">Try again now</button></li>`;
+      $("#hero-sub").textContent = "Can't reach the chain. Retrying…";
       const btn = $("#retry-now", rows);
       btn.addEventListener("click", async () => {
         btn.disabled = true;
