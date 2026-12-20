@@ -626,7 +626,19 @@ function toast(msg) {
 function bindCopy(root) {
   $$("[data-copy]", root).forEach((b) => b.addEventListener("click", async (e) => {
     e.stopPropagation();
-    try { await navigator.clipboard.writeText(b.dataset.copy); toast("Copied"); }
+    // Remember the button's own words once, so a second tap still reverts to them.
+    if (!b.dataset.label) b.dataset.label = b.textContent;
+    // Fix the width now, before the text changes, so the row does not jump.
+    b.style.minWidth = b.offsetWidth + "px";
+    try {
+      await navigator.clipboard.writeText(b.dataset.copy);
+      // Say what was copied, so pasting into the wallet is never a guess.
+      if (b.dataset.copy.startsWith("0:")) toast("Address copied: paste it as the recipient in your wallet");
+      else if (b.dataset.label === "Copy amount") toast(`Amount copied: ${b.dataset.copy}`);
+      else toast("Copied");
+      b.textContent = "Copied ✓";
+      setTimeout(() => { b.textContent = b.dataset.label; }, 2000);
+    }
     catch { toast("Couldn't copy: select it and copy by hand"); }
   }));
   // Shortened ids expand on tap (Copy always copies the full value).
