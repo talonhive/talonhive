@@ -1281,8 +1281,10 @@ function viewMine() {
           out.innerHTML = chainDown
             ? `<div class="empty-state"><b>Can't reach the chain</b>Your offers will show here once it's back. Retrying…</div>`
             : `<div class="empty-state"><b>Reading the chain…</b></div>`;
+          view.waiting = true;   // redraw on the next refresh (see live below)
           return;
         }
+        view.waiting = false;
         if (!mine.length) {
           out.innerHTML = v && !m ? `<p class="err">That doesn't look like a wallet address (dapp_id::account_id).</p>`
             : `<div class="empty-state"><b>No offers yet</b>Offers you prepare on this device show up here automatically once they're on chain.</div>`;
@@ -1303,9 +1305,12 @@ function viewMine() {
         $$(".row", out).forEach((row) => row.addEventListener("click", () => push(viewTake(row.dataset.lot))));
       };
       $("#m-wallet", r).addEventListener("input", run);
+      view.rerun = run;
       run();
     },
-    live: (r) => { /* list refreshes when reopened */ },
+    // The list itself refreshes when reopened (so open details aren't reset while you read), but while it's still
+    // waiting for the chain it redraws on every refresh, so it never keeps saying "Can't reach the chain" after it's back.
+    live: (r) => { if (view.waiting && $("#m-out", r)) view.rerun?.(); },
   };
   return view;
 }
