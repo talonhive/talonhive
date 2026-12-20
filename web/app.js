@@ -1276,6 +1276,13 @@ function viewMine() {
         if (m) store.set("wallet", v); else if (!v) store.set("wallet", "");
         // Offers prepared in this browser (no address needed), plus any found by the optional wallet address.
         const mine = lots.filter((l) => mineLot(l) || (m && l.maker === `0:${m[1]}`)).sort((a, b) => b.createdAt - a.createdAt);
+        // Before the chain has been read once, "No offers yet" would be a lie: say what we know instead.
+        if (!loaded) {
+          out.innerHTML = chainDown
+            ? `<div class="empty-state"><b>Can't reach the chain</b>Your offers will show here once it's back. Retrying…</div>`
+            : `<div class="empty-state"><b>Reading the chain…</b></div>`;
+          return;
+        }
         if (!mine.length) {
           out.innerHTML = v && !m ? `<p class="err">That doesn't look like a wallet address (dapp_id::account_id).</p>`
             : `<div class="empty-state"><b>No offers yet</b>Offers you prepare on this device show up here automatically once they're on chain.</div>`;
