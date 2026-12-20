@@ -20,6 +20,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 let IDS = {};
 let lots = [];
 let loaded = false;
+let chainDown = false;
 let pairIdx = 0;
 let tab = "asks";
 
@@ -542,6 +543,7 @@ function viewActivity() {
         .map(([v, t]) => `<button type="button" data-m="${v}" aria-pressed="${market === v}">${t}</button>`).join("");
       const list = all.filter((e) => kind === "all" || e.kind === kind);
       $("#act-rows", r).innerHTML = list.length ? list.slice(0, SHOW).map(eventRow).join("")
+        : !loaded && chainDown ? `<li class="empty-state"><b>Can't reach the chain</b>Retrying…</li>`
         : `<li class="empty-state"><b>Nothing here yet</b>${loaded ? "Offers and trades show up here as soon as they're on chain." : "Reading the chain…"}</li>`;
       $("#act-note", r).textContent = `${list.length > SHOW ? `Showing the newest ${SHOW}. ` : ""}From the newest ${EVENTS_TO_SCAN} offers on the TalonHive Swap factory.`;
       $$("[data-k]", r).forEach((b) => b.addEventListener("click", () => { kind = b.dataset.k; view.live(r); }));
@@ -1308,6 +1310,7 @@ async function refresh() {
     const fresh = await fetchLots();
     await fetchStatuses(fresh);
     lots = fresh; loaded = true;
+    chainDown = false;
     $("#net").className = "net glass ok"; $("#net span").textContent = "Shellnet · live";
     renderHome();
     refreshSheet();
@@ -1335,6 +1338,8 @@ async function refresh() {
         await refresh();   // on another failure the catch block above renders a fresh button
       });
     }
+    chainDown = true;
+    refreshSheet();   // an open Activity sheet re-renders with the offline wording
   } finally {
     $("#btn-refresh").classList.remove("spin");
   }
