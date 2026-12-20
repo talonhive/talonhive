@@ -627,7 +627,7 @@ function bindCopy(root) {
   $$("[data-copy]", root).forEach((b) => b.addEventListener("click", async (e) => {
     e.stopPropagation();
     // Remember the button's own words once, so a second tap still reverts to them.
-    if (!b.dataset.label) b.dataset.label = b.textContent;
+    if (!b.dataset.label) b.dataset.label = b.textContent.trim();
     // Fix the width now, before the text changes, so the row does not jump.
     b.style.minWidth = b.offsetWidth + "px";
     try {
@@ -637,7 +637,8 @@ function bindCopy(root) {
       else if (b.dataset.label === "Copy amount") toast(`Amount copied: ${b.dataset.copy}`);
       else toast("Copied");
       b.textContent = "Copied ✓";
-      setTimeout(() => { b.textContent = b.dataset.label; }, 2000);
+      clearTimeout(b._t);   // a second tap restarts the 2 s, instead of an earlier timer reverting it early
+      b._t = setTimeout(() => { b.textContent = b.dataset.label; }, 2000);
     }
     catch { toast("Couldn't copy: select it and copy by hand"); }
   }));
