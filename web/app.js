@@ -901,8 +901,10 @@ function viewTake(lotHex) {
       if ((l.status === "settled" || l.status === "closed") && watchedOpen) {
         box.innerHTML = `<div class="done-card"><div class="check">${ICON.check}</div><h4>Offer filled</h4>
           <p>If that was your payment, <b>${amt(l.giveAmount, l.giveId)}</b> is already in your wallet.<br>If someone was faster, your payment was returned.</p></div>
-          <button class="btn light block" style="margin-top:16px" id="done-ok">Done</button>`;
+          <button class="btn light block" style="margin-top:16px" id="done-ok">Done</button>
+          <button type="button" class="btn ghost block" style="margin-top:8px" id="done-proof">See where the coins went</button>`;
         $("#done-ok", box).addEventListener("click", closeSheet);
+        $("#done-proof", box).addEventListener("click", () => push(viewProof(lotHex)));
         return;
       }
       const msg = {
