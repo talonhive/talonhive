@@ -886,7 +886,8 @@ function viewTake(lotHex) {
                  <li><span>Your <b>${amt(l.giveAmount, l.giveId)}</b> arrives in the same wallet within seconds.</span></li>`}
           </ol>
           ${l.wantId === 2 ? `<div class="safe">${ICON.shield}<span>Send SHELL <b>as SHELL</b>. Don't convert it to gas first: converted SHELL can't be refunded.</span></div>` : ""}
-          <div class="live"><i></i><span>Waiting for your payment · ${timeLeft(l.deadline)}</span></div>`;
+          <div class="live"><i></i><span>Waiting for your payment · ${timeLeft(l.deadline)}</span></div>
+          <p class="live-note">Sent it already? This page updates by itself once the blockchain records your payment. Don't refresh or pay a second time.</p>`;
         bindCopy(box);
         $("#qr-toggle", box)?.addEventListener("click", (e) => {
           const q = $("#qr", box);
