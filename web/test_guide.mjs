@@ -28,4 +28,8 @@ ok("private mode: shows, and dismiss doesn't throw", () => {
   const bad = { getItem() { throw new Error("private"); }, setItem() { throw new Error("private"); } };
   const g = load(bad); assert.equal(g.guideShouldShow(), true); assert.doesNotThrow(() => g.guideDismiss());
 });
+ok("Offer filled screen has a 'See where the coins went' button wired to viewProof", () => {
+  assert.ok(src.includes('<button type="button" class="btn ghost block" style="margin-top:8px" id="done-proof">See where the coins went</button>'), "button markup not found in app.js");
+  assert.ok(src.includes('$("#done-proof", box).addEventListener("click", () => push(viewProof(lotHex)));'), "push(viewProof(lotHex)) wiring not found in app.js");
+});
 console.log(`\nall ${n} passed`);
