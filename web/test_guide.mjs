@@ -32,4 +32,8 @@ ok("Offer filled screen has a 'See where the coins went' button wired to viewPro
   assert.ok(src.includes('<button type="button" class="btn ghost block" style="margin-top:8px" id="done-proof">See where the coins went</button>'), "button markup not found in app.js");
   assert.ok(src.includes('$("#done-proof", box).addEventListener("click", () => push(viewProof(lotHex)));'), "push(viewProof(lotHex)) wiring not found in app.js");
 });
+ok("Sheet Back arrow hides on the first screen via CSS", () => {
+  const html = readFileSync(new URL("./index.html", import.meta.url), "utf8");
+  assert.ok(html.includes(".icon-btn[hidden] { display: none; }"), "hidden-state CSS rule not found in index.html");
+});
 console.log(`\nall ${n} passed`);
