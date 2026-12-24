@@ -359,7 +359,7 @@ function rowHtml(l, p, best) {
   return `<li class="row" data-lot="${l.lot}" tabindex="0" role="button" aria-label="${sellsBase ? "Buy" : "Sell"} ${fmt(baseAmt, dec(p.base))} ${sym(p.base)}">
     <span class="coins">${coin(sellsBase ? p.base : p.quote)}${coin(sellsBase ? p.quote : p.base)}</span>
     <span class="row-main"><b>${fmt(baseAmt, dec(p.base))} ${sym(p.base)}${best ? `<span class="best">Best</span>` : ""}</b><span>${esc(sub)}</span></span>
-    <span class="row-end"><b>${fmt(priceOf(l, p), dec(p.quote), 6)}</b><small>${sym(p.quote)} each</small><br>${statusTag}</span></li>`;
+    <span class="row-end"><span class="row-px"><b>${fmt(priceOf(l, p), dec(p.quote), 6)}</b><small>${sym(p.quote)} each</small></span>${statusTag}</span></li>`;
 }
 
 // ---------- trades, stats, chart ----------
@@ -888,8 +888,8 @@ function viewTake(lotHex) {
             <div class="amount"><span id="pay-amt">${fmt(wantToPay(l), dec(l.wantId), 9)}</span> <small>${TEST ? "test " : ""}${sym(l.wantId)}</small></div>
             <div class="k" style="margin-bottom:6px">to this offer</div>
             <div class="addr">${tapCode(addr, 12, 8)}<button class="btn dark" data-copy="${addr}">Copy</button></div>
-            <div class="pay-tools"><button class="btn light" style="border:1px solid #dfe5ef" id="pay-copy" data-copy="${fmt(wantToPay(l), dec(l.wantId), 9).replace(/,/g, "")}">Copy amount</button>${TEST ? "" : `<button class="btn light" style="border:1px solid #dfe5ef" id="qr-toggle">Show QR</button>`}</div>
-            ${isDrop(l) ? `<p style="margin:10px 0 0;font-size:12.5px;color:#5c5c5c">The price keeps falling. You pay the price at the moment your payment lands; anything extra comes back with your ${sym(l.giveId)}.</p>` : ""}
+            <div class="pay-tools"><button class="btn light" id="pay-copy" data-copy="${fmt(wantToPay(l), dec(l.wantId), 9).replace(/,/g, "")}">Copy amount</button>${TEST ? "" : `<button class="btn light" id="qr-toggle">Show QR</button>`}</div>
+            ${isDrop(l) ? `<p style="margin:10px 0 0;font-size:12.5px;color:rgba(16,17,2,.76)">The price keeps falling. You pay the price at the moment your payment lands; anything extra comes back with your ${sym(l.giveId)}.</p>` : ""}
             <div id="qr"></div>
           </div>
           <ol class="steps">
@@ -969,7 +969,7 @@ function viewList(pre = {}) {
       ${s.who === "one" ? `<label class="field"><span>Their wallet address</span><div class="input"><input class="small" id="f-buyer" placeholder="dapp_id::account_id" value="${esc(s.buyer)}" autocomplete="off" spellcheck="false"></div></label>` : ""}
       <div class="quote" id="f-quote"></div>
       <p class="err" id="f-err"></p>
-      <button class="btn light block" id="f-go">Continue</button>
+      <button class="btn lime block" id="f-go">Continue</button>
       <p class="note">Next, this page opens your offer and shows where to send your coins, as a normal transfer from your wallet. They go straight into the offer's own contract, never to us. <button type="button" class="linkbtn" data-how>How does this work?</button></p>`;
     },
     bind: (r) => {
@@ -1133,7 +1133,7 @@ function viewOpenListing(q) {
             <li><span>Send exactly <b>${fmt(q.giveAmount, dec(q.giveId), 9)} ${unit(q.giveId)}</b> to it from your wallet, as a normal transfer, within 15 minutes.</span></li>
             <li><span>It goes live in the market. When someone buys, <b>${amt(q.wantAmount - q.fee, q.wantId)}</b> arrives in your wallet automatically.</span></li>
           </ol>
-          <button class="btn light block" style="margin-top:16px" id="ol-go">${phase === "failed" ? "Try again" : "Open my offer"}</button>`;
+          <button class="btn lime block" style="margin-top:16px" id="ol-go">${phase === "failed" ? "Try again" : "Open my offer"}</button>`;
         $("#ol-go", box).addEventListener("click", send);
         return;
       }
@@ -1151,7 +1151,7 @@ function viewOpenListing(q) {
             <div class="amount">${amount} <small>${unit(q.giveId)}</small></div>
             <div class="k" style="margin-bottom:6px">to your offer</div>
             <div class="addr">${tapCode(addr, 12, 8)}<button class="btn dark" data-copy="${addr}">Copy</button></div>
-            <div class="pay-tools"><button class="btn light" style="border:1px solid #dfe5ef" data-copy="${amount.replace(/,/g, "")}">Copy amount</button>${TEST ? "" : `<button class="btn light" style="border:1px solid #dfe5ef" id="qr-toggle">Show QR</button>`}</div>
+            <div class="pay-tools"><button class="btn light" data-copy="${amount.replace(/,/g, "")}">Copy amount</button>${TEST ? "" : `<button class="btn light" id="qr-toggle">Show QR</button>`}</div>
             <div id="qr"></div>
           </div>
           <ol class="steps">
