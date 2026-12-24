@@ -563,7 +563,7 @@ function viewHow() {
       <h4 class="proof-h">Buying</h4>
       <ol class="steps" style="margin-top:0">
         <li><span>Pick an offer. The card shows exactly what you pay and what you get.</span></li>
-        <li><span>Send that amount from your Acki Nacki Wallet to the offer's address, as a normal transfer.</span></li>
+        <li><span>${TEST ? "Send that amount from a Shellnet <b>test</b> wallet to the offer's address. Never from the Acki Nacki Wallet app: it holds real coins, and they could be lost." : "Send that amount from your Acki Nacki Wallet to the offer's address, as a normal transfer."}</span></li>
         <li><span>The offer sends you the coins in the same transaction. If someone was faster, or the offer ended, your payment comes back on its own.</span></li>
       </ol>
       <h4 class="proof-h">Selling (or buying at your own price)</h4>
@@ -1386,6 +1386,8 @@ async function main() {
   $("#factory").outerHTML = tapCode(`${F}::${F}`, 8, 6);
   bindCopy(document.querySelector("footer"));
   $("#testbar").hidden = !TEST;
+  // The page's own text is the test-network one (the safe default); only a real network names the wallet app.
+  if (!TEST) $("#guide-pay").innerHTML = "<b>Send the exact amount from your Acki Nacki Wallet</b> to the offer's address, as a normal transfer.";
   $("#pair-chip").addEventListener("click", () => openSheet(viewPairs()));
   $("#btn-buy").addEventListener("click", () => openSheet(viewOffers("asks")));
   $("#btn-sell").addEventListener("click", () => openSheet(viewSellChoice()));

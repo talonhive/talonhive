@@ -36,4 +36,10 @@ ok("Sheet Back arrow hides on the first screen via CSS", () => {
   const html = readFileSync(new URL("./index.html", import.meta.url), "utf8");
   assert.ok(html.includes(".icon-btn[hidden] { display: none; }"), "hidden-state CSS rule not found in index.html");
 });
+ok("test network: no screen tells people to pay from the Acki Nacki Wallet app", () => {
+  const html = readFileSync(new URL("./index.html", import.meta.url), "utf8");
+  assert.ok(!/from your Acki Nacki Wallet/.test(html), "index.html must keep the safe test-network wording");
+  assert.ok(html.includes('id="guide-pay"') && html.includes("Never from the Acki Nacki Wallet app"), "guide warning not found");
+  for (const line of src.split("\n").filter((l) => /from your Acki Nacki Wallet/.test(l))) assert.ok(/TEST/.test(line), "wallet-app wording must depend on TEST: " + line.trim().slice(0, 80));
+});
 console.log(`\nall ${n} passed`);
