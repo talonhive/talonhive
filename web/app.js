@@ -359,7 +359,7 @@ function rowHtml(l, p, best) {
   return `<li class="row" data-lot="${l.lot}" tabindex="0" role="button" aria-label="${sellsBase ? "Buy" : "Sell"} ${fmt(baseAmt, dec(p.base))} ${sym(p.base)}">
     <span class="coins">${coin(sellsBase ? p.base : p.quote)}${coin(sellsBase ? p.quote : p.base)}</span>
     <span class="row-main"><b>${fmt(baseAmt, dec(p.base))} ${sym(p.base)}${best ? `<span class="best">Best</span>` : ""}</b><span>${esc(sub)}</span></span>
-    <span class="row-end"><b>${fmt(priceOf(l, p), dec(p.quote), 6)}</b><small>${sym(p.quote)} each</small><br>${statusTag}</span></li>`;
+    <span class="row-end"><span class="row-px"><b>${fmt(priceOf(l, p), dec(p.quote), 6)}</b><small>${sym(p.quote)} each</small></span>${statusTag}</span></li>`;
 }
 
 // ---------- trades, stats, chart ----------
@@ -803,6 +803,32 @@ function viewProof(lotHex) {
 
 function viewTake(lotHex) {
   let watchedOpen = false;
+  // The top of the sheet. Redrawn by live() when the offer ends, so it never says "You pay" on a finished offer.
+  const deal = (l) => {
+    const p = pair();
+    const open = l.status === "open";
+    const drop = open && isDrop(l) ? dropState(l) : null;
+    const filled = l.outcome === "filled";
+    const paid = open ? wantToPay(l) : (filled && l.fillPrice) || l.wantAmount;   // the price per coin matches the amount shown
+    const b = 10n ** BigInt(dec(p.base));
+    const paidPrice = l.giveId === p.base ? (paid * b) / l.giveAmount : (l.giveAmount * b) / paid;
+    return `
+          <div class="k">${open ? "Your deal" : "This offer"}</div>
+          <div class="swapcards">
+            <div class="sc">${coin(l.wantId)}<div><span class="sc-k">${open ? "You pay" : filled ? "Was paid" : "Asked for"}</span><b id="take-pay">${amt(paid, l.wantId)}</b></div></div>
+            <span class="sc-arrow" aria-hidden="true">↓</span>
+            <div class="sc">${coin(l.giveId)}<div><span class="sc-k">${open ? "You get" : filled ? "Was sent" : "Offered"}</span><b>${amt(l.giveAmount, l.giveId)}</b></div></div>
+          </div>
+          <div class="sub">That's ${fmt(paidPrice, dec(p.quote), 6)} ${sym(p.quote)} per ${sym(p.base)}.${open ? " You get all of it, or your payment comes back: nothing can be half done." : ""}</div>
+          ${drop ? `<div class="sub" id="take-drop">${esc(drop.text)}</div><div class="dropbar" aria-hidden="true"><i id="take-dropbar" style="width:${drop.pct.toFixed(1)}%"></i></div>` : ""}`;
+  };
+  const facts = (l) => {
+    const open = l.status === "open";
+    return `
+          <div class="sum-row"><span>Offered by</span><b style="font-size:14px">${person(l.maker, mineLot(l))}</b></div>
+          <div class="sum-row"><span>${open ? "Time left" : "Status"}</span><b style="font-size:14px">${open ? timeLeft(l.deadline).replace(" left", "") : ({ filled: "Filled", cancelled: "Cancelled" }[l.outcome] || (l.status === "expired" ? "Expired" : "Closed"))}</b></div>`;
+  };
+  const track = (steps) => `<ol class="track" aria-label="Payment progress">${steps.map(([cls, title, sub]) => `<li${cls ? ` class="${cls}"` : ""}${cls === "now" ? ' aria-current="step"' : ""}><b>${title}</b>${sub ? `<span${cls === "now" ? ' id="track-wait"' : ""}>${sub}</span>` : ""}</li>`).join("")}</ol>`;
   const find = () => lots.find((x) => x.lot === lotHex);
   const view = {
     title: "",
@@ -813,22 +839,10 @@ function viewTake(lotHex) {
       const addr = `0:${l.lot}`;
       view.title = l.giveId === p.base ? `Buy ${amt(l.giveAmount, l.giveId)}` : `Sell ${amt(l.wantAmount, l.wantId)}`;
       const open = l.status === "open";
-      const drop = open && isDrop(l) ? dropState(l) : null;
-      const paid = open ? wantToPay(l) : l.wantAmount;     // the price per coin matches the amount shown
-      const b = 10n ** BigInt(dec(p.base));
-      const paidPrice = l.giveId === p.base ? (paid * b) / l.giveAmount : (l.giveAmount * b) / paid;
       return `
-        <div class="match">
-          <div class="k">${open ? "Your deal" : "This offer"}</div>
-          <div class="line">${open ? "Pay" : "Paid"} <b id="take-pay">${amt(paid, l.wantId)}</b><span class="arrow">→</span>${open ? "get" : "got"} <b>${amt(l.giveAmount, l.giveId)}</b></div>
-          <div class="sub">That's ${fmt(paidPrice, dec(p.quote), 6)} ${sym(p.quote)} per ${sym(p.base)}.${open ? " You get all of it, or your payment comes back: nothing can be half done." : ""}</div>
-          ${drop ? `<div class="sub" id="take-drop">${esc(drop.text)}</div><div class="dropbar" aria-hidden="true"><i id="take-dropbar" style="width:${drop.pct.toFixed(1)}%"></i></div>` : ""}
-        </div>
+        <div class="match" id="take-deal">${deal(l)}</div>
         ${open ? `<div class="share-row"><button type="button" class="btn ghost" id="take-share">${ICON.share}Share this offer</button><button type="button" class="linkbtn" data-how>How does this work?</button></div>` : ""}
-        <div class="sum">
-          <div class="sum-row"><span>Offered by</span><b style="font-size:14px">${person(l.maker, mineLot(l))}</b></div>
-          <div class="sum-row"><span>${open ? "Time left" : "Status"}</span><b style="font-size:14px">${open ? timeLeft(l.deadline).replace(" left", "") : ({ filled: "Filled", cancelled: "Cancelled" }[l.outcome] || (l.status === "expired" ? "Expired" : "Closed"))}</b></div>
-        </div>
+        <div class="sum" id="take-sum">${facts(l)}</div>
         <div id="take-live"></div>
         <details class="more"><summary>Offer details</summary><dl>
           <dt>Offer</dt><dd>#${esc(l.nonce)}</dd>
@@ -855,7 +869,7 @@ function viewTake(lotHex) {
       if (l.status === "open") {
         watchedOpen = true;
         if (box.dataset.state === "open") {
-          $(".live span", box).textContent = `Waiting for your payment · ${timeLeft(l.deadline)}`;
+          $("#track-wait", box).textContent = timeLeft(l.deadline);
           if (isDrop(l)) {   // the price falls: keep the amount (and what Copy copies) current
             const pay = fmt(wantToPay(l), dec(l.wantId), 9);
             $("#pay-amt", box).textContent = pay; $("#pay-copy", box).dataset.copy = pay.replace(/,/g, "");
@@ -874,8 +888,8 @@ function viewTake(lotHex) {
             <div class="amount"><span id="pay-amt">${fmt(wantToPay(l), dec(l.wantId), 9)}</span> <small>${TEST ? "test " : ""}${sym(l.wantId)}</small></div>
             <div class="k" style="margin-bottom:6px">to this offer</div>
             <div class="addr">${tapCode(addr, 12, 8)}<button class="btn dark" data-copy="${addr}">Copy</button></div>
-            <div class="pay-tools"><button class="btn light" style="border:1px solid #dfe5ef" id="pay-copy" data-copy="${fmt(wantToPay(l), dec(l.wantId), 9).replace(/,/g, "")}">Copy amount</button>${TEST ? "" : `<button class="btn light" style="border:1px solid #dfe5ef" id="qr-toggle">Show QR</button>`}</div>
-            ${isDrop(l) ? `<p style="margin:10px 0 0;font-size:12.5px;color:#5c5c5c">The price keeps falling. You pay the price at the moment your payment lands; anything extra comes back with your ${sym(l.giveId)}.</p>` : ""}
+            <div class="pay-tools"><button class="btn light" id="pay-copy" data-copy="${fmt(wantToPay(l), dec(l.wantId), 9).replace(/,/g, "")}">Copy amount</button>${TEST ? "" : `<button class="btn light" id="qr-toggle">Show QR</button>`}</div>
+            ${isDrop(l) ? `<p style="margin:10px 0 0;font-size:12.5px;color:rgba(16,17,2,.76)">The price keeps falling. You pay the price at the moment your payment lands; anything extra comes back with your ${sym(l.giveId)}.</p>` : ""}
             <div id="qr"></div>
           </div>
           <ol class="steps">
@@ -886,7 +900,8 @@ function viewTake(lotHex) {
                  <li><span>Your <b>${amt(l.giveAmount, l.giveId)}</b> arrives in the same wallet within seconds.</span></li>`}
           </ol>
           ${l.wantId === 2 ? `<div class="safe">${ICON.shield}<span>Send SHELL <b>as SHELL</b>. Don't convert it to gas first: converted SHELL can't be refunded.</span></div>` : ""}
-          <div class="live"><i></i><span>Waiting for your payment · ${timeLeft(l.deadline)}</span></div>
+          ${track([["done", "Offer is open", "Its coins are held by this offer's own contract."], ["now", "Waiting for your payment", timeLeft(l.deadline)],
+            ["", `You get ${amt(l.giveAmount, l.giveId)}`, "In the same transaction, or your payment comes back."]])}
           <p class="live-note">Sent it already? This page updates by itself once the blockchain records your payment. Don't refresh or pay a second time.</p>`;
         bindCopy(box);
         $("#qr-toggle", box)?.addEventListener("click", (e) => {
@@ -896,21 +911,25 @@ function viewTake(lotHex) {
         });
         return;
       }
-      if (box.dataset.state === l.status) return;
-      box.dataset.state = l.status;
-      if ((l.status === "settled" || l.status === "closed") && watchedOpen) {
+      const state = `${l.status}:${l.outcome}`;             // the outcome can arrive a refresh later than the status
+      if (box.dataset.state === state) return;
+      const seen = box.dataset.state; box.dataset.state = state;
+      if (seen) { $("#take-deal", r).innerHTML = deal(l); $("#take-sum", r).innerHTML = facts(l); $(".share-row", r)?.remove(); }
+      if (l.outcome === "filled" && watchedOpen) {
         box.innerHTML = `<div class="done-card"><div class="check">${ICON.check}</div><h4>Offer filled</h4>
           <p>If that was your payment, <b>${amt(l.giveAmount, l.giveId)}</b> is already in your wallet.<br>If someone was faster, your payment was returned.</p></div>
+          ${track([["done", "Offer was open"], ["done", "Payment received"], ["done", `${amt(l.giveAmount, l.giveId)} sent to the buyer`]])}
           <button class="btn light block" style="margin-top:16px" id="done-ok">Done</button>
           <button type="button" class="btn ghost block" style="margin-top:8px" id="done-proof">See where the coins went</button>`;
         $("#done-ok", box).addEventListener("click", closeSheet);
         $("#done-proof", box).addEventListener("click", () => push(viewProof(lotHex)));
         return;
       }
+      const ended = l.outcome === "filled" ? "has already been filled" : l.outcome === "cancelled" ? "ended without a sale" : "has just ended";
       const msg = {
         expired: "This offer has expired. Don't pay. A payment sent after it expired is refunded to you automatically.",
-        settled: "This offer has already been filled. Don't pay. A payment sent after it was filled is refunded to you automatically.",
-        closed: "This offer is finished and closed. Don't pay: nothing can refund a payment sent to it now.",
+        settled: `This offer ${ended}. Don't pay. A payment sent after it ended is refunded to you automatically.`,
+        closed: `This offer ${l.outcome ? ended : "is finished"} and is now closed. Don't pay: nothing can refund a payment sent to it now.`,
       }[l.status] || "Checking the offer…";
       box.innerHTML = `<div class="live warn"><i></i><span>${esc(msg)}</span></div>`;
     },
@@ -950,7 +969,7 @@ function viewList(pre = {}) {
       ${s.who === "one" ? `<label class="field"><span>Their wallet address</span><div class="input"><input class="small" id="f-buyer" placeholder="dapp_id::account_id" value="${esc(s.buyer)}" autocomplete="off" spellcheck="false"></div></label>` : ""}
       <div class="quote" id="f-quote"></div>
       <p class="err" id="f-err"></p>
-      <button class="btn light block" id="f-go">Continue</button>
+      <button class="btn lime block" id="f-go">Continue</button>
       <p class="note">Next, this page opens your offer and shows where to send your coins, as a normal transfer from your wallet. They go straight into the offer's own contract, never to us. <button type="button" class="linkbtn" data-how>How does this work?</button></p>`;
     },
     bind: (r) => {
@@ -1114,7 +1133,7 @@ function viewOpenListing(q) {
             <li><span>Send exactly <b>${fmt(q.giveAmount, dec(q.giveId), 9)} ${unit(q.giveId)}</b> to it from your wallet, as a normal transfer, within 15 minutes.</span></li>
             <li><span>It goes live in the market. When someone buys, <b>${amt(q.wantAmount - q.fee, q.wantId)}</b> arrives in your wallet automatically.</span></li>
           </ol>
-          <button class="btn light block" style="margin-top:16px" id="ol-go">${phase === "failed" ? "Try again" : "Open my offer"}</button>`;
+          <button class="btn lime block" style="margin-top:16px" id="ol-go">${phase === "failed" ? "Try again" : "Open my offer"}</button>`;
         $("#ol-go", box).addEventListener("click", send);
         return;
       }
@@ -1132,7 +1151,7 @@ function viewOpenListing(q) {
             <div class="amount">${amount} <small>${unit(q.giveId)}</small></div>
             <div class="k" style="margin-bottom:6px">to your offer</div>
             <div class="addr">${tapCode(addr, 12, 8)}<button class="btn dark" data-copy="${addr}">Copy</button></div>
-            <div class="pay-tools"><button class="btn light" style="border:1px solid #dfe5ef" data-copy="${amount.replace(/,/g, "")}">Copy amount</button>${TEST ? "" : `<button class="btn light" style="border:1px solid #dfe5ef" id="qr-toggle">Show QR</button>`}</div>
+            <div class="pay-tools"><button class="btn light" data-copy="${amount.replace(/,/g, "")}">Copy amount</button>${TEST ? "" : `<button class="btn light" id="qr-toggle">Show QR</button>`}</div>
             <div id="qr"></div>
           </div>
           <ol class="steps">

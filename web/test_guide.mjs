@@ -42,4 +42,15 @@ ok("test network: no screen tells people to pay from the Acki Nacki Wallet app",
   assert.ok(html.includes('id="guide-pay"') && html.includes("Never from the Acki Nacki Wallet app"), "guide warning not found");
   for (const line of src.split("\n").filter((l) => /from your Acki Nacki Wallet/.test(l))) assert.ok(/TEST/.test(line), "wallet-app wording must depend on TEST: " + line.trim().slice(0, 80));
 });
+ok("offer screen: payment tracker, and its countdown updates", () => {
+  assert.ok(src.includes('class="track"') && src.includes(' id="track-wait"'), "tracker markup not found");
+  assert.ok(src.includes('$("#track-wait", box).textContent = timeLeft(l.deadline);'), "the countdown must update #track-wait");
+});
+ok("offer screen: 'Offer filled' only appears when the blockchain says filled, never for a cancelled offer", () => {
+  assert.ok(src.includes('if (l.outcome === "filled" && watchedOpen) {'));
+  assert.ok(!src.includes('(l.status === "settled" || l.status === "closed") && watchedOpen'));
+});
+ok("offer screen: pay and get cards, with one amount that a falling price can update", () => {
+  assert.ok(src.includes('class="swapcards"')); assert.equal(src.split('id="take-pay"').length - 1, 1);
+});
 console.log(`\nall ${n} passed`);
